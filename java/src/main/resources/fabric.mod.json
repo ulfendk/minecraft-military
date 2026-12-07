@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "military",
+	"version": "${version}",
+	"name": "Military",
+	"description": "Fighter jets, a Chinook, tanks, a jeep, field cannons and anti-aircraft guns, camouflage uniforms and helmets, parachutes, barbed wire, sandbags and tank traps.",
+	"authors": ["ulfendk"],
+	"contact": {
+		"homepage": "https://ulfendk.github.io/minecraft-military/",
+		"sources": "https://github.com/ulfendk/minecraft-military",
+		"issues": "https://github.com/ulfendk/minecraft-military/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/military/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["dk.ulfen.military.Military"],
+		"client": ["dk.ulfen.military.client.MilitaryClient"]
+	},
+	"mixins": [
+		{ "config": "military.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*",
+		"geckolib": ">=5.5"
+	}
+}

@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "military-test",
+	"version": "1.0.0",
+	"name": "Military tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"dk.ulfen.military.test.MilitaryGameTests"
+		]
+	},
+	"depends": {
+		"military": "*"
+	}
+}
