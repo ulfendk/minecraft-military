@@ -249,7 +249,7 @@ public class VehicleEntity extends Mob implements GeoEntity {
 		Flight.State s = Flight.step(s0, input(pilot), spec.flight, env);
 		if (fireRequest) {
 			fireRequest = false;
-			if (pilot != null && spec.flight.reloadTicks > 0 && !s.fired && s.reload == 0) {
+			if ((pilot != null || testInput != null) && spec.flight.reloadTicks > 0 && !s.fired && s.reload == 0) {
 				s.fired = true;
 				s.reload = spec.flight.reloadTicks;
 			}

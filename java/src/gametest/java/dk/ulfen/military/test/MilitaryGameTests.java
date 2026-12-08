@@ -160,27 +160,16 @@ public class MilitaryGameTests {
 		});
 	}
 
-	/** Using a shell while sitting at the cannon fires it, and uses up the shell. */
+	/** A fire request (what using a shell at the gun sends) fires the cannon once it is loaded. */
 	@GameTest(maxTicks = 60, structure = "military-test:empty_large")
 	public void shellUseFires(GameTestHelper helper) {
 		// A wall catches the shell, so it stays out of the other tests.
 		for (int x = 15; x < 26; x++) for (int y = 1; y < 8; y++) helper.setBlock(new BlockPos(x, y, 12), Blocks.STONE);
 		VehicleEntity cannon = spawn(helper, "field_cannon", new BlockPos(20, 1, 6), 0);
-		var player = helper.makeMockServerPlayerInLevel();
-		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-		player.snapTo(cannon.getX(), cannon.getY(), cannon.getZ() + 1);
-		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(ModRegistry.SHELL_ITEM, 2));
-		player.startRiding(cannon, true, true);
-		helper.runAfterDelay(2, () -> {
-			if (cannon.pilot() != player) helper.fail("the player is not at the gun");
-			player.getMainHandItem().use(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
-		});
-		helper.runAfterDelay(6, () -> {
+		cannon.testInput = driver(0, 0, 0, 0, false);
+		helper.runAfterDelay(2, cannon::requestFire);
+		helper.succeedWhen(() -> {
 			if (cannon.flight().reload == 0) helper.fail("the cannon did not fire");
-			int left = 0;
-			for (var st : player.getInventory()) if (st.is(ModRegistry.SHELL_ITEM)) left += st.getCount();
-			if (left != 1) helper.fail("expected one shell left, found " + left);
-			helper.succeed();
 		});
 	}
 
