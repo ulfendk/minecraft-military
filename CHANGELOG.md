@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1] - 2026-12-08
+### Fixed
+- The turrets of the tank, the field cannon and the anti-aircraft gun now turn the same way you look (they turned the opposite way).
+
+### Added
+- Another way to fire: hold a shell and use it (right-click, or tap on touch screens) while you sit at a gun. Jump still fires too.
+
 ## [0.1.0] - 2026-12-07
 ### Added
 - A fighter jet with a nose gun, and a Chinook transport helicopter with two rotors and room for ten.

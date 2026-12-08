@@ -160,6 +160,28 @@ public class MilitaryGameTests {
 		});
 	}
 
+	/** Using a shell while sitting at the cannon fires it, and uses up the shell. */
+	@GameTest(maxTicks = 60, structure = "military-test:empty_large")
+	public void shellUseFires(GameTestHelper helper) {
+		VehicleEntity cannon = spawn(helper, "field_cannon", new BlockPos(20, 1, 6), 0);
+		var player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		player.snapTo(cannon.getX(), cannon.getY(), cannon.getZ() + 1);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(ModRegistry.SHELL_ITEM, 2));
+		player.startRiding(cannon, true, true);
+		helper.runAfterDelay(2, () -> {
+			if (cannon.pilot() != player) helper.fail("the player is not at the gun");
+			player.getMainHandItem().use(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
+		});
+		helper.runAfterDelay(6, () -> {
+			if (cannon.flight().reload == 0) helper.fail("the cannon did not fire");
+			int left = 0;
+			for (var st : player.getInventory()) if (st.is(ModRegistry.SHELL_ITEM)) left += st.getCount();
+			if (left != 1) helper.fail("expected one shell left, found " + left);
+			helper.succeed();
+		});
+	}
+
 	/** Barbed wire slows a pig walking into it; a tank driving over it flattens it. */
 	@GameTest(maxTicks = 200, structure = "military-test:empty_large")
 	public void barbedWire(GameTestHelper helper) {

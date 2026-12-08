@@ -16,6 +16,7 @@ import dk.ulfen.military.vehicle.DroneView;
 import dk.ulfen.military.vehicle.ManualItem;
 import dk.ulfen.military.vehicle.ParachuteEntity;
 import dk.ulfen.military.vehicle.ShellEntity;
+import dk.ulfen.military.vehicle.ShellItem;
 import dk.ulfen.military.vehicle.VehicleEntity;
 import dk.ulfen.military.vehicle.VehicleItem;
 import dk.ulfen.military.vehicle.VehicleSpec;
@@ -148,6 +149,7 @@ public final class ModRegistry {
 			if (it.vehicle() != null) item = item(it.id(), props -> new VehicleItem(props, it.vehicle()), p);
 			else if (it.wear() != null) item = item(it.id(), Item::new, wear(it.id(), it.wear()));
 			else if ("field_manual".equals(it.id())) item = item(it.id(), ManualItem::new, p);
+			else if ("shell".equals(it.id())) item = item(it.id(), ShellItem::new, p);
 			else item = item(it.id(), Item::new, p);
 			ITEMS.put(it.id(), item);
 		}

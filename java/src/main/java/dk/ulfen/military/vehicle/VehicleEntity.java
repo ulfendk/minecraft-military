@@ -168,6 +168,14 @@ public class VehicleEntity extends Mob implements GeoEntity {
 		return this.getFirstPassenger() instanceof Player p ? p : null;
 	}
 
+	private boolean fireRequest;
+
+	/** The gunner used a shell: fire at the next tick if the gun is loaded. */
+	public void requestFire() {
+		this.fireRequest = true;
+		this.asleep = false;
+	}
+
 	/** The helicopter's descend key (from the pilot's client). */
 	public void setDown(boolean down) {
 		this.down = down;
@@ -239,6 +247,13 @@ public class VehicleEntity extends Mob implements GeoEntity {
 		if (this.tickCount % 10 == 0) lift = thermal(level, this.blockPosition());
 		Flight.Env env = new Flight.Env(ground, this.getY(), level.getGameTime(), lift, this.horizontalCollision);
 		Flight.State s = Flight.step(s0, input(pilot), spec.flight, env);
+		if (fireRequest) {
+			fireRequest = false;
+			if (pilot != null && spec.flight.reloadTicks > 0 && !s.fired && s.reload == 0) {
+				s.fired = true;
+				s.reload = spec.flight.reloadTicks;
+			}
+		}
 		// Floats pushed under the surface come back up.
 		if (spec.flight.floats && water(0.25)) s.vy = Math.max(s.vy, 0.1);
 		// The drone stays within range of its station: it won't fly any further out.

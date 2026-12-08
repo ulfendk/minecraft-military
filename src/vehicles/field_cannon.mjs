@@ -41,7 +41,7 @@ export default {
   flight: { kind: 'fixed', turretRate: 2, minElev: -5, maxElev: 45, traverse: 60, reloadTicks: 50 },
   gun: { pivot: [0, 13, 0], length: 28, speed: 3.5, damage: 6, splash: 3 },
   visuals: [
-    { bone: 'turret', prop: 'rotation', axis: 1, expr: '-$aimyaw' },
+    { bone: 'turret', prop: 'rotation', axis: 1, expr: '$aimyaw' },
     { bone: 'barrel', prop: 'rotation', axis: 0, expr: '-$aimpitch' },
   ],
   recipe: { pattern: ['III', ' B ', 'W W'], key: { I: 'iron_block', B: 'iron_ingot', W: 'oak_log' } },

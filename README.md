@@ -25,11 +25,11 @@ Right-click a vehicle to get in; the first seat drives, aims and fires. Sneak to
 
 | | Bedrock | Java Edition |
 | --- | --- | --- |
-| Fighter jet | W/S throttle, look to climb, dive and turn, Jump: fire | same, Space: fire |
+| Fighter jet | W/S throttle, look to climb, dive and turn, Jump or use a shell: fire | same, Space or right-click with a shell: fire |
 | Chinook, recon drone | W flies where you look, S back, A/D sideways, Jump climbs | same, V descends |
-| Tank | W/S drive, A/D turn, look to aim, Jump: fire | same, Space: fire |
+| Tank | W/S drive, A/D turn, look to aim, Jump or use a shell: fire | same, Space or right-click with a shell: fire |
 | Jeep | W/S drive, A/D steer | same |
-| Field cannon, anti-aircraft gun | look to aim, Jump: fire | same, Space: fire |
+| Field cannon, anti-aircraft gun | look to aim, Jump or use a shell: fire | same, Space or right-click with a shell: fire |
 
 On Java, H shows or hides the vehicle panel.
 

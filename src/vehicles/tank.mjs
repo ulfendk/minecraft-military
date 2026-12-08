@@ -67,7 +67,7 @@ export default {
   flight: { kind: 'ground', maxSpeed: 0.35, accel: 0.01, brake: 0.03, turn: 2.5, tracks: true, reverse: 0.4, turretRate: 3, minElev: -6, maxElev: 25, traverse: 180, reloadTicks: 60 },
   gun: { pivot: [0, 19, 2], length: 42, speed: 3.2, damage: 6, splash: 3 },
   visuals: [
-    { bone: 'turret', prop: 'rotation', axis: 1, expr: '-$aimyaw' },
+    { bone: 'turret', prop: 'rotation', axis: 1, expr: '$aimyaw' },
     { bone: 'barrel', prop: 'rotation', axis: 0, expr: '-$aimpitch' },
     ...[0, 1, 2, 3, 4].flatMap((i) => [
       { bone: `wheel_l${i}`, prop: 'rotation', axis: 0, expr: '-$spin' },

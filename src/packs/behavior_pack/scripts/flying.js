@@ -6,7 +6,7 @@ import { direction, initial, NO_INPUT, step } from './flight.js';
 import { BARRIERS, WIRE } from './data.js';
 import { pilotOfDrone, stationOf } from './drone.js';
 import { fire } from './weapons.js';
-import { blockAt, countItem, isGround, LOG, nearPlayers, NS, pilotOf, ridersOf, sound, specOf } from './util.js';
+import { blockAt, countItem, isGround, LOG, nearPlayers, NS, pilotOf, ridersOf, sound, specOf, vehicleOf } from './util.js';
 
 const SAVED = `${NS}:flight`;
 /** vehicle id -> { s, last, intended, savedAt, lift, liftAt, props, asleep, tutorial } */
@@ -29,6 +29,14 @@ function stateOf(e, spec) {
 
 export const flightOf = (e) => planes.get(e.id)?.s;
 export const forgetPlane = (id) => planes.delete(id);
+/** Using a shell while sitting at the gun fires it too (for touch screens and controllers). */
+export function requestFire(e) {
+  const spec = specOf(e);
+  if (!spec?.gun) return false;
+  stateOf(e, spec).fireRequest = true;
+  if (!tracked.some((t) => t.id === e.id)) tracked.push(e);
+  return true;
+}
 
 const isWater = (b) => b?.typeId === 'minecraft:water' || b?.typeId === 'minecraft:flowing_water';
 
@@ -219,6 +227,13 @@ function fly(e, now) {
   const input = readInput(pilot);
   const env = { onGround: ground, y: loc.y, time: now, lift: p.lift, hit };
   const s = step(s0, input, spec.flight, env);
+  if (p.fireRequest) {
+    p.fireRequest = false;
+    if (pilot && spec.flight.reloadTicks > 0 && !s.fired && s.reload === 0) {
+      s.fired = true;
+      s.reload = spec.flight.reloadTicks;
+    }
+  }
   if (submerged(e, spec)) s.vy = Math.max(s.vy, 0.1);
   // The drone stays within range of its station: it won't fly any further out.
   if (spec.remote) {
@@ -296,6 +311,11 @@ export function track(e) {
 /** A driver's own vehicle is never "tracked" too late: start driving it the tick they get in. */
 export function setupFlying() {
   system.runInterval(tick, 1);
+  world.afterEvents.itemUse.subscribe(({ itemStack, source }) => {
+    if (itemStack?.typeId !== `${NS}:shell`) return;
+    const v = vehicleOf(source);
+    if (v && pilotOf(v)?.id === source.id) requestFire(v);
+  });
   world.afterEvents.playerInteractWithEntity.subscribe(({ target }) => {
     if (specOf(target) && !tracked.some((t) => t.id === target.id)) tracked.push(target);
   });

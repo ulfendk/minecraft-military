@@ -7,10 +7,10 @@ export const LOCALES = ['en_US', 'da_DK'];
 /** How to drive each kind of vehicle (the tutorial line and the manual): [Bedrock, Java] x [en, da]. */
 export const CONTROLS = {
   jet: [
-    ['W/S: throttle · look up or down to climb or dive · turn by looking (or A/D) · Jump: fire · Sneak: get out (in the air: bail out)',
-      'W/S: gas · kig op eller ned for at stige eller dykke · drej ved at kigge (eller A/D) · Hop: skyd · Snig: stig ud (i luften: spring ud)'],
-    ['W/S: throttle · look up or down to climb or dive · turn by looking (or A/D) · Space: fire · Shift: get out (in the air: bail out)',
-      'W/S: gas · kig op eller ned for at stige eller dykke · drej ved at kigge (eller A/D) · Mellemrum: skyd · Shift: stig ud (i luften: spring ud)'],
+    ['W/S: throttle · look up or down to climb or dive · turn by looking (or A/D) · Jump or use a shell: fire · Sneak: get out (in the air: bail out)',
+      'W/S: gas · kig op eller ned for at stige eller dykke · drej ved at kigge (eller A/D) · Hop eller brug en granat: skyd · Snig: stig ud (i luften: spring ud)'],
+    ['W/S: throttle · look up or down to climb or dive · turn by looking (or A/D) · Space or right-click with a shell: fire · Shift: get out (in the air: bail out)',
+      'W/S: gas · kig op eller ned for at stige eller dykke · drej ved at kigge (eller A/D) · Mellemrum eller højreklik med en granat: skyd · Shift: stig ud (i luften: spring ud)'],
   ],
   heli: [
     ['Wait for the rotors · W: fly where you look (look down to descend) · S: back · A/D: sideways · Jump: climb · Sneak: get out',
@@ -25,18 +25,18 @@ export const CONTROLS = {
       'Du ser gennem dronens kamera · W: flyv derhen du kigger · S: baglæns · A/D: sidelæns · Mellemrum: stig · V: gå ned · Shift: stop'],
   ],
   tank: [
-    ['W/S: drive · A/D: turn (also on the spot) · look to aim the turret · Jump: fire · Sneak: get out',
-      'W/S: kør · A/D: drej (også på stedet) · kig for at sigte med tårnet · Hop: skyd · Snig: stig ud'],
-    ['W/S: drive · A/D: turn (also on the spot) · look to aim the turret · Space: fire · Shift: get out',
-      'W/S: kør · A/D: drej (også på stedet) · kig for at sigte med tårnet · Mellemrum: skyd · Shift: stig ud'],
+    ['W/S: drive · A/D: turn (also on the spot) · look to aim the turret · Jump or use a shell: fire · Sneak: get out',
+      'W/S: kør · A/D: drej (også på stedet) · kig for at sigte med tårnet · Hop eller brug en granat: skyd · Snig: stig ud'],
+    ['W/S: drive · A/D: turn (also on the spot) · look to aim the turret · Space or right-click with a shell: fire · Shift: get out',
+      'W/S: kør · A/D: drej (også på stedet) · kig for at sigte med tårnet · Mellemrum eller højreklik med en granat: skyd · Shift: stig ud'],
   ],
   car: [
     ['W/S: drive and reverse · A/D: steer · Sneak: get out', 'W/S: kør og bak · A/D: styr · Snig: stig ud'],
     ['W/S: drive and reverse · A/D: steer · Shift: get out', 'W/S: kør og bak · A/D: styr · Shift: stig ud'],
   ],
   gun: [
-    ['Look to aim · Jump: fire · Sneak: get up', 'Kig for at sigte · Hop: skyd · Snig: rejs dig'],
-    ['Look to aim · Space: fire · Shift: get up', 'Kig for at sigte · Mellemrum: skyd · Shift: rejs dig'],
+    ['Look to aim · Jump or use a shell: fire · Sneak: get up', 'Kig for at sigte · Hop eller brug en granat: skyd · Snig: rejs dig'],
+    ['Look to aim · Space or right-click with a shell: fire · Shift: get up', 'Kig for at sigte · Mellemrum eller højreklik med en granat: skyd · Shift: rejs dig'],
   ],
 };
 
@@ -82,8 +82,8 @@ const UI = {
   ],
   [`${NS}.manual.shells`]: ['Shells', 'Granater'],
   [`${NS}.manual.shells_text`]: [
-    'The tank, the cannons and the fighter jet fire shells: craft four from two iron nuggets and gunpowder, and carry them in your inventory (in creative you need none). A shell hits about as hard as an arrow from a fully drawn bow and gives a small puff that pushes things away. It never breaks blocks or starts fires.',
-    'Kampvognen, kanonerne og jagerflyet skyder med granater: lav fire af to jernklumper og krudt, og hav dem i din inventar (i kreativ behøver du ingen). En granat rammer omtrent lige så hårdt som en pil fra en fuldt spændt bue og giver et lille pust, der skubber ting væk. Den ødelægger aldrig blokke og starter ingen ild.',
+    'The tank, the cannons and the fighter jet fire shells: craft four from two iron nuggets and gunpowder, and carry them in your inventory (in creative you need none). Fire with Jump, or hold a shell and use it while you sit at the gun. A shell hits about as hard as an arrow from a fully drawn bow and gives a small puff that pushes things away. It never breaks blocks or starts fires.',
+    'Kampvognen, kanonerne og jagerflyet skyder med granater: lav fire af to jernklumper og krudt, og hav dem i din inventar (i kreativ behøver du ingen). Skyd med Hop, eller hold en granat og brug den, mens du sidder ved kanonen. En granat rammer omtrent lige så hårdt som en pil fra en fuldt spændt bue og giver et lille pust, der skubber ting væk. Den ødelægger aldrig blokke og starter ingen ild.',
   ],
   [`${NS}.manual.gear`]: ['Camouflage and helmets', 'Camouflage og hjelme'],
   [`${NS}.manual.gear_text`]: [
