@@ -20,7 +20,7 @@ import net.minecraft.world.level.Level;
 /** The Field Manual: a book on parachutes, shells, gear and defences, and a page per vehicle. */
 public class ManualItem extends Item {
 	private static final String GIVEN = "military.manual_given";
-	private static final String[] TOPICS = {"parachute", "shells", "gear", "defences"};
+	private static final String[] TOPICS = {"parachute", "shells", "gear", "defences", "squad"};
 
 	public ManualItem(Item.Properties props) {
 		super(props.component(DataComponents.WRITTEN_BOOK_CONTENT, content()));

@@ -1,7 +1,7 @@
 {
   "name": "military",
-  "version": "0.1.1",
-  "description": "Military: a Minecraft Bedrock add-on and Java mod with a fighter jet, a Chinook, a recon drone you fly through its camera, a tank, a jeep, field cannons and anti-aircraft guns, camouflage uniforms and helmets, parachutes, barbed wire, sandbags and tank traps",
+  "version": "0.2.0",
+  "description": "Military: a Minecraft Bedrock add-on and Java mod with a fighter jet, a Chinook, a recon drone you fly through its camera, a tank, a jeep, field cannons and anti-aircraft guns, your own squad of soldiers, paratroopers and frogmen, camouflage uniforms and helmets, parachutes, barbed wire, sandbags and tank traps",
   "private": true,
   "type": "module",
   "scripts": {

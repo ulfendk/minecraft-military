@@ -98,7 +98,7 @@ export function buildParachuteEntity() {
         'minecraft:breathable': { breathes_air: true, breathes_water: true, suffocate_time: 0, total_supply: 15 },
         'minecraft:fire_immune': {},
         'minecraft:rideable': {
-          seat_count: 1, crouching_skip_interact: true, pull_in_entities: false,
+          seat_count: 1, crouching_skip_interact: true, pull_in_entities: false, family_types: ['player', 'paratrooper'],
           seats: [{ position: [0, -0.2, 0], min_rider_count: 0, max_rider_count: 1, third_person_camera_radius: 6 }],
         },
         'minecraft:conditional_bandwidth_optimization': {

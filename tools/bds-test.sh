@@ -59,7 +59,7 @@ n=0
 ids=""
 for f in build/behavior_pack/entities/*.json; do
   id=$(basename "$f" .json)
-  case "$id" in parachute|shell|drone_station) continue;; esac
+  case "$id" in parachute|shell|round|drone_station) continue;; esac
   ids="$ids $id"
   x=$(( (n % 4) * 14 )); z=$(( (n / 4) * 14 ))
   send summon "military:$id" $((x + 1)) -60 $((z + 1))
@@ -67,7 +67,7 @@ for f in build/behavior_pack/entities/*.json; do
 done
 sleep 10
 send scriptevent military:selftest "$ids"
-sleep 6
+sleep 11
 
 LOG=$(docker logs "$NAME" 2>&1)
 echo "$LOG" | grep -iE "military|error|warn|\[Scripting\]" | grep -vE "send-command|^\s*$" | tail -100 || true

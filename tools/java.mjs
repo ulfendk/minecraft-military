@@ -8,6 +8,10 @@ import { NS } from '../src/lib/constants.mjs';
 import { initial, NO_INPUT, step } from '../src/lib/flight.mjs';
 import { javaId } from '../src/ids.mjs';
 import { javaBlockFiles, TEXTURES } from '../src/blocks.mjs';
+import { ROUND } from '../src/soldiers.mjs';
+
+/** Bedrock sound names -> Java sound events. */
+const javaSound = (s) => ({ 'mob.villager.hurt': 'minecraft:entity.villager.hurt', 'mob.villager.death': 'minecraft:entity.villager.death', 'step.grass': 'minecraft:block.grass.step' })[s] ?? 'minecraft:entity.villager.hurt';
 
 async function write(path, data) {
   await mkdir(dirname(path), { recursive: true });
@@ -85,7 +89,7 @@ function wornModel(id, { geo }) {
   return { textures: { 0: `${NS}:item/${id}_worn`, particle: `${NS}:item/${id}` }, elements };
 }
 
-export async function buildJava({ geos, anims, textures, records, items, recipes, langs, icon, hats, uniforms, blocks, blockSpecs, OUT }) {
+export async function buildJava({ soldiers, geos, anims, textures, records, items, recipes, langs, icon, hats, uniforms, blocks, blockSpecs, OUT }) {
   await rm(OUT, { recursive: true, force: true });
   const A = join(OUT, 'assets', NS);
   const D = join(OUT, 'data', NS);
@@ -97,7 +101,13 @@ export async function buildJava({ geos, anims, textures, records, items, recipes
   }
   await write(join(OUT, NS, 'vehicles.json'), records);
   await write(join(OUT, NS, 'flight_fixtures.json'), flightFixtures(records));
-  await write(join(OUT, NS, 'items.json'), items.map((i) => ({ id: i.id, stack: i.stack ?? 64, vehicle: i.vehicle ?? null, wear: i.wear ?? null })));
+  await write(join(OUT, NS, 'items.json'), items.map((i) => ({ id: i.id, stack: i.stack ?? 64, vehicle: i.vehicle ?? null, soldier: i.soldier ?? null, wear: i.wear ?? null })));
+  await write(join(OUT, NS, 'soldiers.json'), soldiers.map((s) => ({
+    id: s.id, health: s.health, speed: s.speed, followRange: s.followRange, chute: !!s.chute, swims: !!s.swims,
+    interval: s.shot.interval, range: s.shot.range, round: ROUND,
+    sounds: { hurt: javaSound(s.sounds.hurt), death: javaSound(s.sounds.death), step: javaSound(s.sounds.step) },
+    animations: Object.keys(s.anims),
+  })));
   await write(join(OUT, NS, 'blocks.json'), blocks);
 
   for (const item of items) {

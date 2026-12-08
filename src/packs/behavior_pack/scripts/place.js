@@ -1,8 +1,9 @@
-// Placing vehicles: use the item on a block and the vehicle appears there, facing the way you
-// look. The recon drone comes with its ground station: the station where you clicked, the
-// drone two blocks in front of it.
+// Placing vehicles and soldiers: use the item on a block and the vehicle appears there, facing
+// the way you look (a soldier joins your squad there). The recon drone comes with its ground
+// station: the station where you clicked, the drone two blocks in front of it.
 import { GameMode, system } from '@minecraft/server';
 import { link } from './drone.js';
+import { soldierOf, spawnSoldier } from './squad.js';
 import { NS, SPECS, sound } from './util.js';
 
 const FACES = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], East: [1, 0, 0], West: [-1, 0, 0] };
@@ -52,7 +53,8 @@ export function setupPlacing() {
         const yaw = player.getRotation().y;
         system.run(() => {
           try {
-            spawnVehicle(player.dimension, id, at, yaw);
+            if (soldierOf({ typeId: e.itemStack.typeId })) spawnSoldier(player, id, at);
+            else spawnVehicle(player.dimension, id, at, yaw);
           } catch {
             return;
           }

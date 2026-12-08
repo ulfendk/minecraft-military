@@ -54,6 +54,12 @@ for (const f of await files(join(RP, 'animations'), '.json')) {
   const j = await json(f);
   for (const [k, v] of Object.entries(j?.animations ?? {})) animations.set(k, v);
 }
+// Animation controllers: their states may only play animations the entity declares.
+const controllers = new Map();
+for (const f of await files(join(RP, 'animation_controllers'), '.json')) {
+  const j = await json(f);
+  for (const [k, v] of Object.entries(j?.animation_controllers ?? {})) controllers.set(k, v);
+}
 
 const renderControllers = new Map();
 for (const f of await files(join(RP, 'render_controllers'), '.json')) {
@@ -143,6 +149,13 @@ for (const f of await files(join(RP, 'entity'), '.json')) {
     for (const [, p] of line.matchAll(/q(?:uery)?\.property\('([^']+)'\)/g)) if (!props.has(p)) err(`${where}: pre_animation reads undeclared property ${p}`);
   }
   for (const [short, full] of Object.entries(d.animations ?? {})) {
+    const ctl = controllers.get(full);
+    if (ctl) {
+      for (const [state, s] of Object.entries(ctl.states ?? {})) {
+        for (const a of s.animations ?? []) if (!d.animations?.[typeof a === 'string' ? a : Object.keys(a)[0]]) err(`${where}: controller ${full} state ${state} plays unknown animation "${a}"`);
+      }
+      continue;
+    }
     const anim = animations.get(full);
     if (!anim) { err(`${where}: unknown animation ${full} (${short})`); continue; }
     for (const [bone, channels] of Object.entries(anim.bones ?? {})) {
@@ -165,8 +178,10 @@ for (const id of bpEntities.keys()) if (!clientIds.has(id)) err(`${id}: behavior
 for (const [id, { json: j }] of bpEntities) {
   const e = j['minecraft:entity'];
   const seats = e.components['minecraft:rideable']?.seats ?? [];
-  if (!seats.length && !['military:recon_drone', 'military:shell'].includes(id)) err(`${id}: no seats`);
-  if (id === 'military:parachute' || id === 'military:shell') continue;
+  const soldier = e.components['minecraft:type_family']?.family?.includes('military_soldier');
+  if (!seats.length && !soldier && !['military:recon_drone', 'military:shell', 'military:round'].includes(id)) err(`${id}: no seats`);
+  if (soldier && (e.description.is_spawnable || !e.components['minecraft:damage_sensor'])) err(`${id}: soldiers are placed from their item and ignore their squad's rounds`);
+  if (['military:parachute', 'military:shell', 'military:round'].includes(id)) continue;
   for (const [name, ev] of Object.entries(e.events ?? {})) {
     for (const g of [...(ev.add?.component_groups ?? []), ...(ev.remove?.component_groups ?? [])]) {
       if (!e.component_groups?.[g]) err(`${id}: event ${name} uses unknown component group ${g}`);
@@ -250,7 +265,7 @@ for (const f of ['flight.js', 'data.js']) if (!(await exists(join(BP, 'scripts',
 const javaEn = await json(join(JAVA, 'assets', 'military', 'lang', 'en_us.json'));
 const javaDa = await json(join(JAVA, 'assets', 'military', 'lang', 'da_dk.json'));
 for (const k of Object.keys(javaEn ?? {})) if (!javaDa?.[k]) err(`Java da_dk.json: missing "${k}"`);
-for (const id of [...vehicles.map((a) => a.id), 'parachute']) {
+for (const id of [...vehicles.map((a) => a.id), 'parachute', 'soldier', 'paratrooper', 'frogman']) {
   for (const p of [`geckolib/models/entity/${id}.geo.json`, `geckolib/animations/entity/${id}.animation.json`, `textures/entity/${id}.png`]) {
     if (!(await exists(join(JAVA, 'assets', 'military', p)))) err(`Java: missing ${p}`);
   }
@@ -262,7 +277,7 @@ for (const [id, j] of customItems) {
   if (!javaEn?.[key]) err(`Java: missing name ${key}`);
   if (!(await exists(join(JAVA, 'assets', 'military', 'items', `${short}.json`)))) err(`Java: missing item model for ${short}`);
 }
-for (const f of ['vehicles.json', 'flight_fixtures.json', 'items.json', 'blocks.json']) if (!(await exists(join(JAVA, 'military', f)))) err(`Java: missing military/${f}`);
+for (const f of ['vehicles.json', 'flight_fixtures.json', 'items.json', 'blocks.json', 'soldiers.json']) if (!(await exists(join(JAVA, 'military', f)))) err(`Java: missing military/${f}`);
 
 // Manifests
 for (const pack of [BP, RP]) {

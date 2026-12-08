@@ -4,7 +4,7 @@
 // blocks and never starts fires. Java does the same in ShellEntity.
 import { system, world } from '@minecraft/server';
 import { aimOf, direction, toWorld } from './flight.js';
-import { NS, ridersOf, sound, takeItem } from './util.js';
+import { hurt, NS, ridersOf, sound, takeItem } from './util.js';
 
 const SHELL_ITEM = `${NS}:shell`;
 /** Shells in flight: id -> { damage, splash, owner, vehicle } */
@@ -83,9 +83,7 @@ function onHitEntity(ev) {
   shells.delete(id);
   const target = ev.getEntityHit()?.entity;
   if (target?.isValid && !ridersOf(target).some((r) => r.id === info.owner?.id)) {
-    try {
-      target.applyDamage(info.damage, { cause: 'projectile', ...(info.owner?.isValid ? { damagingEntity: info.owner } : {}) });
-    } catch {}
+    hurt(target, info.damage, info.owner);
   }
   splash(ev.dimension, ev.location, info, target);
 }

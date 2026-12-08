@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0] - 2026-12-08
+### Added
+- Your own squad: a soldier, a paratrooper and a frogman, each crafted from a little gear and an emerald. Use one on the ground and they join you: they follow you, guard you against hostile mobs and sit down (or follow again) when you use them with an empty hand. Bread heals them.
+- Soldiers fire training rounds that hit softer than a skeleton's arrow, and only ever at hostile mobs: never at players, animals or other soldiers.
+- Paratroopers drop in from the sky under a parachute and never take fall damage. Frogmen breathe underwater and swim fast.
+- A "Your squad" page in the Field Manual and a section on the website.
+
+### Fixed
+- Bedrock: a shell fired by a player now does its direct-hit damage (before, only the small puff around it did).
+
 ## [0.1.1] - 2026-12-08
 ### Fixed
 - The turrets of the tank, the field cannon and the anti-aircraft gun now turn the same way you look (they turned the opposite way).

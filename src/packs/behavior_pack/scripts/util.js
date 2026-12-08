@@ -131,3 +131,18 @@ export function entityById(id) {
     return undefined;
   }
 }
+
+/**
+ * Hurts `target` by `amount`, as done by `by` when it is given. (Scripts may not use the
+ * 'projectile' cause together with an attacker, so a hit with an attacker is an entity attack.)
+ * Returns whether it was hurt.
+ */
+export function hurt(target, amount, by) {
+  const tries = by?.isValid ? [{ cause: 'entityAttack', damagingEntity: by }, { cause: 'projectile' }] : [{ cause: 'projectile' }, { cause: 'entityAttack' }];
+  for (const opts of tries) {
+    try {
+      return target.applyDamage(amount, opts);
+    } catch {}
+  }
+  return false;
+}

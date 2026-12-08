@@ -17,6 +17,10 @@ import dk.ulfen.military.vehicle.ManualItem;
 import dk.ulfen.military.vehicle.ParachuteEntity;
 import dk.ulfen.military.vehicle.ShellEntity;
 import dk.ulfen.military.vehicle.ShellItem;
+import dk.ulfen.military.soldier.Soldier;
+import dk.ulfen.military.soldier.SoldierItem;
+import dk.ulfen.military.soldier.SoldierSpec;
+import dk.ulfen.military.soldier.TrainingRound;
 import dk.ulfen.military.vehicle.VehicleEntity;
 import dk.ulfen.military.vehicle.VehicleItem;
 import dk.ulfen.military.vehicle.VehicleSpec;
@@ -61,6 +65,10 @@ public final class ModRegistry {
 	public static EntityType<ParachuteEntity> PARACHUTE;
 	public static EntityType<ShellEntity> SHELL;
 	public static EntityType<DroneView> DRONE_VIEW;
+	public static List<SoldierSpec> SOLDIERS;
+	private static final Map<String, EntityType<Soldier>> SOLDIER_TYPES = new LinkedHashMap<>();
+	private static final Map<EntityType<?>, SoldierSpec> SOLDIER_SPECS = new HashMap<>();
+	public static EntityType<TrainingRound> ROUND;
 	public static Item PARACHUTE_ITEM;
 	public static Item SHELL_ITEM;
 	public static Item MANUAL;
@@ -96,8 +104,18 @@ public final class ModRegistry {
 		return null;
 	}
 
+	public static SoldierSpec soldier(EntityType<?> type) {
+		SoldierSpec s = SOLDIER_SPECS.get(type);
+		if (s == null) throw new IllegalStateException("no soldier spec for " + type);
+		return s;
+	}
+
+	public static EntityType<Soldier> soldierType(String id) {
+		return SOLDIER_TYPES.get(id);
+	}
+
 	/** An item from items.json. */
-	record ItemSpec(String id, int stack, @Nullable String vehicle, @Nullable Wear wear) {}
+	record ItemSpec(String id, int stack, @Nullable String vehicle, @Nullable String soldier, @Nullable Wear wear) {}
 
 	record Wear(String slot, int armor, boolean hat, @Nullable String pattern) {}
 
@@ -124,6 +142,20 @@ public final class ModRegistry {
 		ResourceKey<EntityType<?>> shellKey = ResourceKey.create(Registries.ENTITY_TYPE, id("shell"));
 		SHELL = Registry.register(BuiltInRegistries.ENTITY_TYPE, shellKey, EntityType.Builder.<ShellEntity>of(ShellEntity::new, MobCategory.MISC)
 			.sized(0.25F, 0.25F).clientTrackingRange(8).updateInterval(1).build(shellKey));
+		// Soldiers, and the training round they fire.
+		SOLDIERS = SoldierSpec.load();
+		for (SoldierSpec s : SOLDIERS) {
+			ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, id(s.id()));
+			EntityType<Soldier> type = EntityType.Builder.<Soldier>of(Soldier::new, MobCategory.CREATURE)
+				.sized(0.6F, 1.9F).eyeHeight(1.65F).clientTrackingRange(10).build(key);
+			SOLDIER_SPECS.put(type, s);
+			Registry.register(BuiltInRegistries.ENTITY_TYPE, key, type);
+			SOLDIER_TYPES.put(s.id(), type);
+			FabricDefaultAttributeRegistry.register(type, Soldier.createAttributes(s));
+		}
+		ResourceKey<EntityType<?>> roundKey = ResourceKey.create(Registries.ENTITY_TYPE, id("round"));
+		ROUND = Registry.register(BuiltInRegistries.ENTITY_TYPE, roundKey, EntityType.Builder.<TrainingRound>of(TrainingRound::new, MobCategory.MISC)
+			.noLootTable().sized(0.2F, 0.2F).clientTrackingRange(8).updateInterval(1).build(roundKey));
 		ResourceKey<EntityType<?>> viewKey = ResourceKey.create(Registries.ENTITY_TYPE, id("drone_view"));
 		DRONE_VIEW = Registry.register(BuiltInRegistries.ENTITY_TYPE, viewKey, EntityType.Builder.<DroneView>of(DroneView::new, MobCategory.MISC)
 			.noLootTable().noSave().sized(0.1F, 0.1F).clientTrackingRange(16).updateInterval(1).build(viewKey));
@@ -147,6 +179,7 @@ public final class ModRegistry {
 			Item.Properties p = new Item.Properties().stacksTo(it.stack());
 			Item item;
 			if (it.vehicle() != null) item = item(it.id(), props -> new VehicleItem(props, it.vehicle()), p);
+			else if (it.soldier() != null) item = item(it.id(), props -> new SoldierItem(props, it.soldier()), p);
 			else if (it.wear() != null) item = item(it.id(), Item::new, wear(it.id(), it.wear()));
 			else if ("field_manual".equals(it.id())) item = item(it.id(), ManualItem::new, p);
 			else if ("shell".equals(it.id())) item = item(it.id(), ShellItem::new, p);

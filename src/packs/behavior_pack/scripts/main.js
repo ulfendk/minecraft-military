@@ -6,6 +6,7 @@ import { setupManual } from './manual.js';
 import { setupParachutes } from './parachute.js';
 import { setupPlacing } from './place.js';
 import { selfTest } from './selftest.js';
+import { setupSquad } from './squad.js';
 import { LOG, NS, specOf } from './util.js';
 import { setupWeapons } from './weapons.js';
 
@@ -18,6 +19,7 @@ world.afterEvents.worldLoad.subscribe(() => {
   setupDefences();
   setupParachutes();
   setupManual();
+  setupSquad();
   console.log(`${LOG} loaded`);
 });
 

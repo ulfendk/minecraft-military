@@ -65,3 +65,25 @@ test('flight fixtures cover every vehicle', () => {
   assert.ok(fx.every((f) => f.ticks.length === 240));
   assert.ok(fx.some((f) => f.ticks.some((t) => t.state.fired)), 'some vehicle fires in the fixtures');
 });
+
+test('soldiers: gentle rounds, placed from items, animations for every bone they move', async () => {
+  const { ROUND, SOLDIERS } = await import('../src/soldiers.mjs');
+  const { buildSoldierEntity, buildRoundEntity } = await import('../src/lib/soldier.mjs');
+  // Softer than a skeleton's arrow (2 to 5).
+  assert.ok(ROUND.damage <= 4);
+  const list = items(vehicles, SOLDIERS);
+  for (const s of SOLDIERS) {
+    assert.ok(list.some((i) => i.soldier === s.id && i.recipe), `${s.id} has a crafted item`);
+    assert.ok(STRINGS.da.names[s.id] && STRINGS.da.info[s.id], `${s.id} has Danish texts`);
+    const e = buildSoldierEntity(s)['minecraft:entity'];
+    assert.equal(e.description.is_spawnable, false, 'soldiers do not spawn by themselves');
+    assert.ok(!e.components['minecraft:shooter'], 'the script fires, not the engine');
+    const families = e.components['minecraft:type_family'].family;
+    assert.ok(families.includes('military_soldier') && !families.includes('monster'));
+    const geo = buildGeometry(`geometry.military.${s.id}`, s.model);
+    const bones = new Set(geo.geometry['minecraft:geometry'][0].bones.map((b) => b.name));
+    for (const [name, a] of Object.entries(s.anims)) for (const b of Object.keys(a.bones)) assert.ok(bones.has(b), `${s.id}.${name} moves missing bone ${b}`);
+  }
+  // The round itself does no damage: the scripts decide whom it hurts.
+  assert.equal(buildRoundEntity()['minecraft:entity'].components['minecraft:projectile'].on_hit.impact_damage.damage, 0);
+});

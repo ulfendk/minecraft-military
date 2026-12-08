@@ -12,6 +12,7 @@ import { normalize, takeoff } from '../src/lib/flight.mjs';
 import { TEXTURES } from '../src/blocks.mjs';
 import { CONTROLS } from '../src/lang.mjs';
 import { GROUP_NAMES, LANGUAGES, STRINGS } from '../src/i18n.mjs';
+import { ROUND, SOLDIERS } from '../src/soldiers.mjs';
 
 const OUT = 'build/site';
 const RP = 'build/resource_pack';
@@ -48,6 +49,12 @@ for (const a of vehicles) {
   const anim = Object.values(aircraftAnimation(a, 'preview').animations)[0];
   await writeFile(join(OUT, 'img', 'vehicles', `${a.id}.png`), render(geo, tex, { anim, vars: PARKED, yaw: 35, size: 320 }));
   await writeFile(join(OUT, 'img', 'vehicles', `${a.id}_flying.png`), render(geo, tex, { anim, vars: ['ground', 'fixed'].includes(a.flight.kind) ? { ...FLYING, pitch: 0, roll: 0 } : FLYING, yaw: 215, pitch: 30, size: 320 }));
+}
+for (const s of SOLDIERS) {
+  const geo = JSON.parse(await readFile(join(RP, 'models/entity', `${s.id}.geo.json`), 'utf8'));
+  const tex = await readFile(join(RP, 'textures/entity', NS, `${s.id}.png`));
+  await writeFile(join(OUT, 'img', 'vehicles', `${s.id}.png`), render(geo, tex, { yaw: 35, size: 320 }));
+  await writeFile(join(OUT, 'img', 'vehicles', `${s.id}_flying.png`), render(geo, tex, { yaw: 215, pitch: 20, size: 320 }));
 }
 for (const item of items) await writeFile(join(OUT, 'img', 'items', `${item.id}.png`), upscale(item.icon, 4));
 await copyFile(join(RP, 'pack_icon.png'), join(OUT, 'img', 'icon.png'));
@@ -101,6 +108,20 @@ function page(lang) {
         </div>
       </article>`).join('');
 
+  const squadCards = SOLDIERS.map((s) => `
+      <article class="card">
+        <div class="portrait"><img src="${up}img/vehicles/${s.id}.png" data-fly="${up}img/vehicles/${s.id}_flying.png" alt="${esc(nameOf(s.id, s.name))}" loading="lazy" width="320" height="320"></div>
+        <div class="card-body">
+          <h3>${esc(nameOf(s.id, s.name))}</h3>
+          <p>${esc(t.info?.[s.id] ?? s.info)}</p>
+          <dl class="stats">${[
+            [t.stats.health, `${s.health / 2} ${t.stats.hearts}`],
+            [t.stats.damage, `${ROUND.damage / 2} ${t.stats.hearts}`],
+            [t.stats.range, `${s.shot.range} ${t.stats.blocks}`],
+          ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+        </div>
+      </article>`).join('');
+
   const groups = [...new Set(vehicles.map((a) => a.group))];
   const filters = [`<button class="chip on" data-filter="all">${esc(t.all)}</button>`,
     ...groups.map((g) => `<button class="chip" data-filter="${g}">${esc(GROUP_NAMES[g][i])}</button>`)].join('');
@@ -112,7 +133,7 @@ function page(lang) {
 
   const tile = (img, name) => `
         <li><img src="${up}${img}" alt="" width="48" height="48"><span>${esc(name)}</span></li>`;
-  const itemHtml = items.filter((it) => !it.wear && !it.vehicle).map((it) => tile(`img/items/${it.id}.png`, nameOf(it.id, it.name))).join('');
+  const itemHtml = items.filter((it) => !it.wear && !it.vehicle && !it.soldier).map((it) => tile(`img/items/${it.id}.png`, nameOf(it.id, it.name))).join('');
   const gearHtml = items.filter((it) => it.wear).map((it) => tile(`img/items/${it.id}.png`, nameOf(it.id, it.name))).join('');
   const blockHtml = blocks.map((b) => tile(`img/blocks/${b.id}.png`, nameOf(b.id, b.name))).join('');
 
@@ -276,6 +297,13 @@ ${t.upgradeSteps.map((step) => `      <li>${step}</li>`).join('\n')}
     <p class="lede">${esc(t.vehiclesLede)}</p>
     <div class="filters"><span>${esc(t.filterLabel)}:</span>${filters}</div>
     <div class="grid">${cards}
+    </div>
+  </section>
+
+  <section id="squad">
+    <h2>${esc(t.squadTitle)}</h2>
+    <p class="lede">${esc(t.squadLede)}</p>
+    <div class="grid">${squadCards}
     </div>
   </section>
 

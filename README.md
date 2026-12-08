@@ -1,8 +1,8 @@
 # Military
 
-A Minecraft **Bedrock Edition** add-on and **Java Edition** (Fabric) mod with a military theme: a fighter jet, a Chinook, a recon drone you fly through its camera, a tank, a jeep, a field cannon and an anti-aircraft gun, camouflage uniforms and helmets, parachutes, and defences – barbed wire, sandbags, concrete barriers, tank traps, camouflage nets and a searchlight.
+A Minecraft **Bedrock Edition** add-on and **Java Edition** (Fabric) mod with a military theme: a fighter jet, a Chinook, a recon drone you fly through its camera, a tank, a jeep, a field cannon and an anti-aircraft gun, your own squad of soldiers, paratroopers and frogmen, camouflage uniforms and helmets, parachutes, and defences – barbed wire, sandbags, concrete barriers, tank traps, camouflage nets and a searchlight.
 
-**No more violent than Minecraft itself.** Shells hit about as hard as an arrow from a fully drawn bow, with a small puff that pushes things away. They never break blocks or start fires, and there is no blood and there are no enemy soldiers.
+**No more violent than Minecraft itself.** Shells hit about as hard as an arrow from a fully drawn bow, with a small puff that pushes things away. They never break blocks or start fires, and there is no blood and there are no enemy soldiers. Your own soldiers only shoot at hostile mobs, with training rounds softer than a skeleton's arrow, and never at players or animals.
 
 **Download and info: https://ulfendk.github.io/minecraft-military/** (på dansk: https://ulfendk.github.io/minecraft-military/da/) · part of [all our mods](https://ulfendk.github.io/minecraft-index/)
 
@@ -14,6 +14,7 @@ A Minecraft **Bedrock Edition** add-on and **Java Edition** (Fabric) mod with a 
 - **Recon drone**: placing it also sets up its ground station. Sit down at the station and you fly the drone while seeing through its camera, up to 64 blocks away. Sneak to get up and your view comes back. Break the station to pack both away.
 - **Tank**: tracks that turn on the spot, a turret that follows your look, a gun that fires every three seconds. It flattens barbed wire, but tank traps and concrete barriers stop it.
 - **Jeep**, **field cannon** (turns 60° either way, lobs shells high) and **anti-aircraft gun** (all the way round, almost straight up, fires quickly).
+- **Your squad**: a **soldier**, a **paratrooper** and a **frogman**, each crafted from a little gear and an emerald. Use one on the ground and they join you: they follow you, guard you against hostile mobs with training rounds and sit down (or follow again) when you use them with an empty hand. Feed them bread to heal them. Paratroopers drop in from the sky under a parachute and never take fall damage; frogmen breathe underwater and swim fast.
 - **Shells**: four from two iron nuggets and gunpowder, carried in your inventory (none needed in creative).
 - **Camouflage**: helmets, jackets, trousers and boots in woodland, desert and snow, and a pilot helmet with a tinted visor.
 - **Parachutes**: carry one and it opens by itself when you fall or bail out (or straight away when you jump). Steer it with the movement keys.
@@ -31,7 +32,7 @@ Right-click a vehicle to get in; the first seat drives, aims and fires. Sneak to
 | Jeep | W/S drive, A/D steer | same |
 | Field cannon, anti-aircraft gun | look to aim, Jump or use a shell: fire | same, Space or right-click with a shell: fire |
 
-On Java, H shows or hides the vehicle panel.
+On Java, H shows or hides the vehicle panel. Soldiers: use one with an empty hand to make them stay or follow, and with bread to heal them.
 
 ## Install
 1. Download `Military.mcaddon` from the [latest release](https://github.com/ulfendk/minecraft-military/releases/latest).
@@ -71,6 +72,7 @@ The motion model is one deterministic step per tick, written once in JavaScript 
 | `src/lib/flight.mjs` | The motion model |
 | `src/lib/` | Generators: model + UV packing, parts, textures, camouflage, animations, entity JSON |
 | `src/armor.mjs`, `src/blocks.mjs`, `src/gear.mjs` | Helmets and uniforms, defence blocks, the parachute |
+| `src/soldiers.mjs`, `src/lib/humanoid.mjs`, `src/lib/biped.mjs`, `src/lib/soldier.mjs` | The squad: models, animations, Bedrock entities (the scripts in `scripts/squad.js` fire their rounds) |
 | `src/packs/` | Hand-written pack files, including the Script API code in `behavior_pack/scripts/` |
 | `src/lang.mjs`, `src/i18n.mjs` | In-game texts and website texts, English and Danish |
 | `tools/` | Build, validation, preview renderer, packaging, website, server test, Java resources |

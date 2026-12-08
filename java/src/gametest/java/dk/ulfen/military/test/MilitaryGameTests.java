@@ -9,8 +9,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dk.ulfen.military.ModRegistry;
+import dk.ulfen.military.soldier.Soldier;
 import dk.ulfen.military.vehicle.Flight;
 import dk.ulfen.military.vehicle.ParachuteEntity;
+import dk.ulfen.military.vehicle.Parachutes;
 import dk.ulfen.military.vehicle.ShellEntity;
 import dk.ulfen.military.vehicle.VehicleEntity;
 import dk.ulfen.military.vehicle.VehicleSpec;
@@ -170,6 +172,55 @@ public class MilitaryGameTests {
 		helper.runAfterDelay(2, cannon::requestFire);
 		helper.succeedWhen(() -> {
 			if (cannon.flight().reload == 0) helper.fail("the cannon did not fire");
+		});
+	}
+
+	private static Soldier soldier(GameTestHelper helper, String id, BlockPos pos) {
+		return helper.spawn(ModRegistry.soldierType(id), pos);
+	}
+
+	/** A soldier fires at a hostile mob, softer than arrows, and leaves the pig next to it alone. */
+	@GameTest(maxTicks = 200, structure = "military-test:empty_large")
+	public void soldierGuardsGently(GameTestHelper helper) {
+		Soldier s = soldier(helper, "soldier", new BlockPos(20, 1, 6));
+		var husk = helper.spawn(EntityTypes.HUSK, new BlockPos(20, 1, 16));
+		husk.setNoAi(true);
+		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(22, 1, 10));
+		pig.setNoAi(true);
+		float h0 = husk.getHealth();
+		helper.succeedWhen(() -> {
+			if (pig.getHealth() < pig.getMaxHealth()) helper.fail("the soldier hurt the pig");
+			if (s.getTarget() == pig) helper.fail("the soldier went after the pig");
+			float lost = h0 - husk.getHealth();
+			if (lost <= 0) helper.fail("the husk was not hit yet");
+			if (lost > 4.01F) helper.fail("one volley took " + lost + " health; rounds must hit softer than arrows");
+		});
+	}
+
+	/** A paratrooper falling from high up opens a parachute and lands unhurt. */
+	@GameTest(maxTicks = 400, structure = "military-test:empty_large")
+	public void paratrooperLandsUnderCanopy(GameTestHelper helper) {
+		Soldier p = soldier(helper, "paratrooper", new BlockPos(20, 22, 20));
+		boolean[] opened = {false};
+		helper.onEachTick(() -> {
+			if (Parachutes.hasChute(helper.getLevel(), p)) opened[0] = true;
+		});
+		helper.succeedWhen(() -> {
+			if (!p.onGround()) helper.fail("still in the air");
+			if (!opened[0]) helper.fail("never opened a parachute");
+			if (p.getHealth() < p.getMaxHealth()) helper.fail("hurt by the landing");
+		});
+	}
+
+	/** A frogman keeps all their air underwater. */
+	@GameTest(maxTicks = 120, structure = "military-test:empty_large")
+	public void frogmanBreathesUnderwater(GameTestHelper helper) {
+		for (int x = 18; x < 23; x++) for (int y = 1; y < 6; y++) for (int z = 18; z < 23; z++) helper.setBlock(new BlockPos(x, y, z), Blocks.WATER);
+		Soldier f = soldier(helper, "frogman", new BlockPos(20, 2, 20));
+		helper.runAfterDelay(100, () -> {
+			if (!f.isInWater()) helper.fail("not in the water");
+			if (f.getAirSupply() < f.getMaxAirSupply()) helper.fail("ran short of air: " + f.getAirSupply());
+			helper.succeed();
 		});
 	}
 

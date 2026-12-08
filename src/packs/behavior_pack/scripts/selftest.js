@@ -4,13 +4,15 @@ import { droneOf, stationOf } from './drone.js';
 import { flightOf, track } from './flying.js';
 import { initial } from './flight.js';
 import { spawnVehicle } from './place.js';
-import { LOG, NS, SPECS } from './util.js';
+import { trackSoldier } from './squad.js';
+import { hurt, LOG, NS, SPECS, vehicleOf } from './util.js';
 import { fire, shellsInFlight } from './weapons.js';
 
 /**
  * Used by tools/bds-test.sh: checks that every vehicle, item and block exists, then: a parked
  * tank stays put, the field cannon fires a shell that lands without breaking anything, the
- * drone comes with a linked station, and barbed wire can be placed. Message = space-separated
+ * drone comes with a linked station, barbed wire can be placed, a soldier hits a husk, and a
+ * paratrooper dropped from high up opens a parachute. Message = space-separated
  * expected entity ids.
  */
 export function selfTest(message) {
@@ -57,15 +59,56 @@ export function selfTest(message) {
   const tank = dim.spawnEntity(`${NS}:tank`, { x: -50.5, y: -60, z: -10.5 });
   track(tank);
 
+  // A soldier and a husk: the soldier's training rounds hit it.
+  const soldier = dim.spawnEntity(`${NS}:soldier`, { x: -25.5, y: -60, z: -25.5 });
+  const husk = dim.spawnEntity('minecraft:husk', { x: -25.5, y: -60, z: -33.5 });
+  // A paratrooper dropped from 20 blocks up.
+  const para = dim.spawnEntity(`${NS}:paratrooper`, { x: -40.5, y: -40, z: -20.5 });
+  trackSoldier(para);
+  trackSoldier(soldier);
+
+  // Hurting from scripts works with and without an attacker (shells, training rounds).
+  {
+    const dummy = dim.spawnEntity('minecraft:husk', { x: 20.5, y: -60, z: -30.5 });
+    const h0 = dummy.getComponent('minecraft:health').currentValue;
+    hurt(dummy, 2, undefined);
+    system.runTimeout(() => {
+      if (!dummy.isValid) return;
+      hurt(dummy, 3, soldier);
+      system.runTimeout(() => {
+        const h = dummy.isValid ? dummy.getComponent('minecraft:health').currentValue : 0;
+        if (h > h0 - 3) missing.push(`script damage (${h0} -> ${h})`);
+        try { dummy.remove(); } catch {}
+      }, 2);
+    }, 12);
+  }
+
+  const stats = { rounds: 0, hits: [] };
+  const onSpawn = world.afterEvents.entitySpawn.subscribe(({ entity }) => { try { if (entity.typeId === `${NS}:round`) stats.rounds++; } catch {} });
+  const onHit = world.afterEvents.projectileHitEntity.subscribe((ev) => { try { stats.hits.push(`${ev.source?.typeId}->${ev.getEntityHit()?.entity?.typeId}`); } catch {} });
+  const onBlock = world.afterEvents.projectileHitBlock.subscribe((ev) => { try { const l = ev.location; stats.hits.push(`${ev.projectile?.typeId}@block(${l.x.toFixed(1)},${l.y.toFixed(1)},${l.z.toFixed(1)})`); } catch (e) { stats.hits.push(`block?${e}`); } });
+  let chute = false;
+  const watch = system.runInterval(() => {
+    if (para.isValid && vehicleOf(para)?.typeId === `${NS}:parachute`) chute = true;
+  }, 2);
+
   system.runTimeout(() => {
+    system.clearRun(watch);
+    if (!chute) missing.push('paratrooper parachute');
+    const hp = husk.isValid ? husk.getComponent('minecraft:health').currentValue : 0;
+    world.afterEvents.entitySpawn.unsubscribe(onSpawn);
+    world.afterEvents.projectileHitEntity.unsubscribe(onHit);
+    world.afterEvents.projectileHitBlock.unsubscribe(onBlock);
+    if (hp >= 20) missing.push(`soldier hit the husk (hp ${hp}, rounds ${stats.rounds}, hits ${stats.hits.join(',') || 'none'}, husk at ${husk.isValid ? Math.round(husk.location.z) : '-'})`);
+    if (!soldier.isValid) missing.push('soldier still there');
     if (!shellFired) missing.push('cannon fired');
     if (dim.getBlock({ x: -35, y: -60, z: -60 })?.typeId !== 'minecraft:stone') missing.push('wall still standing');
     if (shellsInFlight() !== 0) missing.push(`shell landed (${shellsInFlight()} still flying)`);
     const st = stationOf(drone);
     if (!st || droneOf(st)?.id !== drone.id) missing.push('drone linked to its station');
     if (!flightOf(tank) || Math.abs(tank.location.y + 60) > 0.2 || Math.abs(tank.location.x + 50.5) > 0.2) missing.push(`tank parked (${tank.location.x.toFixed(2)}, ${tank.location.y.toFixed(2)})`);
-  }, 50);
+  }, 140);
   system.runTimeout(() => {
     console.log(missing.length ? `${LOG} selftest FAIL missing: ${missing.join(' ')}` : `${LOG} selftest PASS`);
-  }, 60);
+  }, 150);
 }

@@ -95,6 +95,14 @@ const UI = {
     'Barbed wire slows down and scratches anyone who walks into it, like a sweet berry bush, but a tank flattens it. Tank traps and concrete barriers are too high for vehicles to climb. Sandbags make walls, camouflage nets hide what is behind them (you can walk through them), and the searchlight lights up the night.',
     'Pigtråd bremser og river alle, der går ind i den, som en sød bærbusk, men en kampvogn kører den flad. Kampvognsspærringer og betonbarrierer er for høje til, at køretøjer kan klatre over dem. Sandsække bliver til mure, camouflagenet skjuler det, der er bag dem (man kan gå igennem dem), og projektøren lyser natten op.',
   ],
+  [`${NS}.manual.squad`]: ['Your squad', 'Din deling'],
+  [`${NS}.manual.squad_text`]: [
+    'Craft a soldier, paratrooper or frogman and use it on the ground: they join your squad. They follow you, guard you against hostile mobs with training rounds (softer than a skeleton\'s arrow) and never go after players or animals. Use them with an empty hand to make them sit or follow again, and feed them bread to heal them. Paratroopers drop in from the sky; frogmen swim and breathe underwater.',
+    'Lav en soldat, faldskærmssoldat eller frømand, og brug den på jorden: Så slutter de sig til din deling. De følger efter dig, beskytter dig mod monstre med øvelsesskud (blødere end en skeletpil) og går aldrig efter spillere eller dyr. Brug dem med en tom hånd for at få dem til at sidde eller følge med igen, og giv dem brød for at hele dem. Faldskærmssoldater kommer dalende fra himlen; frømænd svømmer og trækker vejret under vand.',
+  ],
+  [`${NS}.squad.joined`]: ['%s joined your squad', '%s er med i din deling'],
+  [`${NS}.squad.sit`]: ['%s: staying here', '%s: bliver her'],
+  [`${NS}.squad.follow`]: ['%s: following you', '%s: følger med dig'],
   [`${NS}.manual.back`]: ['Back', 'Tilbage'],
   [`${NS}.manual.seats`]: ['Seats: %s', 'Pladser: %s'],
   [`${NS}.manual.speed`]: ['Top speed: %s km/h', 'Tophastighed: %s km/t'],
@@ -108,13 +116,13 @@ const UI = {
 };
 
 /** Lang entries for one locale as [key, value] pairs. */
-export function langEntries(locale, { vehicles, items, blocks, description, version }) {
+export function langEntries(locale, { vehicles, soldiers, items, blocks, description, version }) {
   const i = Math.max(0, LOCALES.indexOf(locale));
   const da = locale === 'da_DK' ? STRINGS.da : null;
   const pick = (pair) => pair[i] ?? pair[0];
   const out = [];
   out.push(['pack.description', da
-    ? `Militær: jagerfly, Chinook, rekognosceringsdrone, kampvogn, jeep, kanoner, camouflage, hjelme, faldskærme, pigtråd og sandsække (v${version})`
+    ? `Militær: jagerfly, Chinook, rekognosceringsdrone, kampvogn, jeep, kanoner, soldater, faldskærmssoldater, frømænd, camouflage, hjelme, faldskærme, pigtråd og sandsække (v${version})`
     : `${description} (v${version})`]);
   for (const a of vehicles) {
     out.push([`entity.${NS}:${a.id}.name`, da?.names[a.id] ?? a.name]);
@@ -123,6 +131,11 @@ export function langEntries(locale, { vehicles, items, blocks, description, vers
     out.push([`${NS}.controls.${a.id}`, pick(c[0])]);
     out.push([`${NS}.controls.java.${a.id}`, pick(c[1])]);
   }
+  for (const s of soldiers ?? []) {
+    out.push([`entity.${NS}:${s.id}.name`, da?.names[s.id] ?? s.name]);
+    out.push([`${NS}.info.${s.id}`, da?.info[s.id] ?? s.info]);
+  }
+  out.push([`entity.${NS}:round.name`, da ? 'Øvelsesskud' : 'Training round']);
   out.push([`entity.${NS}:parachute.name`, da ? 'Faldskærm' : 'Parachute']);
   out.push([`entity.${NS}:shell.name`, da ? 'Granat' : 'Shell']);
   for (const item of items) out.push([`item.${NS}:${item.id}.name`, da?.names[item.id] ?? item.name]);

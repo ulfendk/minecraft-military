@@ -12,6 +12,7 @@ const TOPICS = [
   ['shells', `textures/items/${NS}/shell`],
   ['gear', `textures/items/${NS}/woodland_helmet`],
   ['defences', `textures/blocks/${NS}/barbed_wire`],
+  ['squad', `textures/ui/${NS}/soldier`],
 ];
 const PAGES = VEHICLES.filter((a) => a.item === a.id);
 

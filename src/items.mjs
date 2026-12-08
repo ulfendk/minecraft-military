@@ -53,11 +53,13 @@ const UNIFORM_RECIPE = {
   boots: ['L L', 'D D'],
 };
 
-/** Every item as { id, name, icon, stack, vehicle?, wear?, recipe? }. */
-export function items(vehicles) {
+/** Every item as { id, name, icon, stack, vehicle?, soldier?, wear?, recipe? }. */
+export function items(vehicles, soldiers = []) {
   const out = placeable(vehicles).map((a) => ({
     id: a.id, name: a.name, icon: pixelIcon(a.icon.rows, a.icon.palette), stack: 1, vehicle: a.id, recipe: a.recipe,
   }));
+  // Soldiers: use the item on a block and a soldier joins your squad there.
+  for (const s of soldiers) out.push({ id: s.id, name: s.name, icon: s.icon, stack: 16, soldier: s.id, recipe: s.recipe });
   out.push({ id: 'shell', name: 'Shell', icon: SHELL_ICON, stack: 64, recipe: { pattern: ['N', 'G', 'N'], key: { N: 'iron_nugget', G: 'gunpowder' }, count: 4 } });
   out.push({
     id: 'parachute', name: 'Parachute', icon: PARACHUTE_ICON, stack: 1,
@@ -94,7 +96,7 @@ export function buildItem(item) {
   };
   // Vehicles are placed by the script (scripts/place.js), which turns them to face the way the
   // player looks.
-  if (item.vehicle) components[`${NS}:placer`] = {};
+  if (item.vehicle || item.soldier) components[`${NS}:placer`] = {};
   if (item.wear) {
     components['minecraft:wearable'] = { slot: BEDROCK_SLOT[item.wear.slot], protection: item.wear.armor };
     components['minecraft:enchantable'] = { slot: ENCHANT_SLOT[item.wear.slot], value: 9 };
@@ -103,7 +105,7 @@ export function buildItem(item) {
   return {
     format_version: '1.21.90',
     'minecraft:item': {
-      description: { identifier: `${NS}:${item.id}`, menu_category: { category: item.vehicle ? 'items' : 'equipment' } },
+      description: { identifier: `${NS}:${item.id}`, menu_category: { category: item.vehicle || item.soldier ? 'items' : 'equipment' } },
       components,
     },
   };

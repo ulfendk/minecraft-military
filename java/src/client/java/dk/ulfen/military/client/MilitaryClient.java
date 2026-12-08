@@ -17,6 +17,8 @@ public class MilitaryClient implements ClientModInitializer {
 		EntityRenderers.register(ModRegistry.PARACHUTE, ctx -> new GeoEntityRenderer<>(ctx, new DefaultedEntityGeoModel<>(ModRegistry.id("parachute"))));
 		EntityRenderers.register(ModRegistry.SHELL, ThrownItemRenderer::new);
 		EntityRenderers.register(ModRegistry.DRONE_VIEW, NoopRenderer::new);
+		for (var s : ModRegistry.SOLDIERS) EntityRenderers.register(ModRegistry.soldierType(s.id()), ctx -> new SoldierRenderer(ctx, s.id()));
+		EntityRenderers.register(ModRegistry.ROUND, NoopRenderer::new);
 		VehicleKeys.register();
 		VehicleHud.register();
 		ClientTickEvents.END_CLIENT_TICK.register(DroneCamera::tick);
