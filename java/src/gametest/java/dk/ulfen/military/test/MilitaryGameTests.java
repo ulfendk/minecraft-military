@@ -163,6 +163,8 @@ public class MilitaryGameTests {
 	/** Using a shell while sitting at the cannon fires it, and uses up the shell. */
 	@GameTest(maxTicks = 60, structure = "military-test:empty_large")
 	public void shellUseFires(GameTestHelper helper) {
+		// A wall catches the shell, so it stays out of the other tests.
+		for (int x = 15; x < 26; x++) for (int y = 1; y < 8; y++) helper.setBlock(new BlockPos(x, y, 12), Blocks.STONE);
 		VehicleEntity cannon = spawn(helper, "field_cannon", new BlockPos(20, 1, 6), 0);
 		var player = helper.makeMockServerPlayerInLevel();
 		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
