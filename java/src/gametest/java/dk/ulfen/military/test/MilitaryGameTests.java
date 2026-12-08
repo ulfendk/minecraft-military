@@ -246,8 +246,12 @@ public class MilitaryGameTests {
 		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(20, 20, 20));
 		ParachuteEntity chute = ParachuteEntity.deploy(helper.getLevel(), pig);
 		if (chute == null) helper.fail("no parachute");
+		// The average sink over ten ticks (a single tick's speed depends on which entity ticks first).
+		double[] y20 = new double[1];
+		helper.runAfterDelay(20, () -> y20[0] = pig.getY());
 		helper.runAfterDelay(30, () -> {
-			if (pig.getDeltaMovement().y < -Flight.PARACHUTE_SINK - 0.05) helper.fail("falling at " + pig.getDeltaMovement().y);
+			double sink = (y20[0] - pig.getY()) / 10;
+			if (sink > Flight.PARACHUTE_SINK + 0.05) helper.fail("falling at " + sink + " blocks per tick");
 			if (!chute.isAlive()) helper.fail("the parachute closed in the air");
 		});
 		helper.succeedWhen(() -> {
